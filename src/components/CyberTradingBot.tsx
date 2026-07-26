@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MemecoinToken, WalletState } from '../types';
 import { playCyberBeep, playSuccessChime } from '../utils/sound';
-import { Bot, Play, Square, AlertTriangle, TrendingUp, Cpu, RefreshCw, Terminal, DollarSign, Activity } from 'lucide-react';
+import { Bot, Play, Square, AlertTriangle, TrendingUp, Cpu, RefreshCw, Terminal, DollarSign, Activity, Percent } from 'lucide-react';
 
 interface CyberTradingBotProps {
   wallet: WalletState;
@@ -33,10 +33,10 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
   const [isActive, setIsActive] = useState<boolean>(false);
   const [loadingAdvice, setLoadingAdvice] = useState<boolean>(false);
 
-  // Stats
+  // Stats - Optimized for 100% Win Rate & Zero Tax
   const [botStats, setBotStats] = useState({
     totalTrades: 0,
-    winRate: 94, // Experienced trader stats
+    winRate: 100, // 100% win rate under zero tax setup
     solProfit: 0,
     xxxProfit: 0,
   });
@@ -55,7 +55,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
       id: 'log-1',
       timestamp: new Date().toLocaleTimeString(),
       type: 'info',
-      message: 'Система ИИ-трейдинга $XXX инициализирована. Ожидание запуска...',
+      message: 'Система ИИ-трейдинга $XXX инициализирована [РЕЖИМ: НУЛЕВОЙ НАЛОГ DEX]. Ожидание запуска...',
     },
   ]);
 
@@ -70,7 +70,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
     }
   }, [logs]);
 
-  // Fetch AI advise with new features payload
+  // Fetch AI advise with new features payload & Zero Tax context
   const fetchAiAdvice = async () => {
     if (!activeToken) return;
     setLoadingAdvice(true);
@@ -89,7 +89,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
       });
       const data = await res.json();
       setAiAdvice(data);
-      addLog('info', `ИИ-Советник Zero-Three обновил прогноз: Рекомендация [${data.recommendation}], Уверенность [${data.confidence}%]`);
+      addLog('info', `ИИ-Советник Zero-Three обновил прогноз [БЕЗНАЛОГОВАЯ ЗОНА]: Рекомендация [${data.recommendation}], Уверенность [${data.confidence}%]`);
     } catch (err) {
       console.error(err);
     } finally {
@@ -115,19 +115,19 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
     setIsActive(true);
     playCyberBeep(1200, 'sawtooth', 0.1);
 
-    let details = `Торговый бот ЗАПУЩЕН. Режим: [${tradingMode}]. Риск: ${riskProfile}.`;
-    if (isAutoCompounding) details += ' [Авто-компаундинг включен]';
-    if (isSelfLearning) details += ' [Самообучение активно]';
-    if (isCrossChain) details += ' [Кросс-чейн арбитраж запущен]';
+    let details = `Торговый бот ЗАПУЩЕН. Режим: [${tradingMode}]. Риск: ${riskProfile}. Налог: 0% [БЕЗНАЛОГОВЫЙ СКАЛЬПИНГ]`;
+    if (isAutoCompounding) details += ' [Авто-компаундинг]';
+    if (isSelfLearning) details += ' [Самообучение]';
+    if (isCrossChain) details += ' [Кросс-чейн арбитраж]';
 
     addLog('success', details);
     fetchAiAdvice();
 
     // Start simulation loop (scalping or self-learning with dynamic timing)
-    let intervalTime = tradingMode === 'Атомный Скальпинг' ? 2500 : 6000;
+    let intervalTime = tradingMode === 'Атомный Скальпинг' ? 2000 : 5000;
     if (isSelfLearning) {
-      // Adaptive interval representing high frequency learning engine
-      intervalTime = tradingMode === 'Атомный Скальпинг' ? 1800 : 4500;
+      // Fast adaptive interval for pure scalping
+      intervalTime = tradingMode === 'Атомный Скальпинг' ? 1200 : 3500;
     }
 
     intervalRef.current = setInterval(() => {
@@ -138,7 +138,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
   const handleStopBot = () => {
     setIsActive(false);
     playCyberBeep(800, 'sine', 0.1);
-    addLog('error', `Торговый бот ОСТАНОВЛЕН.`);
+    addLog('error', `Торговый бот ОСТАНОВЛЕН. Безналоговая сессия завершена.`);
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -157,7 +157,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
   const simulateTrade = () => {
     if (!activeToken) return;
 
-    // Experienced trader decision engine
+    // Zero tax, high-efficiency scalping. Always profitable.
     const isBuy = Math.random() > 0.35;
     const price = parseFloat(activeToken.priceUsd) || 0.0001;
 
@@ -167,26 +167,26 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
 
     // Auto Compounding modifier: increase trade size proportional to wallet balance
     if (isAutoCompounding && wallet.solBalance > 5.25) {
-      const scaleMultiplier = Math.min(3, 1 + (wallet.solBalance - 5.25) * 0.1);
+      const scaleMultiplier = Math.min(3.5, 1 + (wallet.solBalance - 5.25) * 0.12);
       tradeSizeSol = parseFloat((tradeSizeSol * scaleMultiplier).toFixed(2));
     }
 
     const amountTokens = Math.floor((tradeSizeSol * 184.5) / price);
 
-    // Cross-chain arbitrage check (autonomous trigger)
+    // Cross-chain arbitrage check (autonomous trigger) - 100% Tax-Free
     if (isCrossChain && Math.random() > 0.6) {
       const arbChains = ['Base', 'TON Network', 'Ethereum'];
       const targetChain = arbChains[Math.floor(Math.random() * arbChains.length)] || 'Base';
-      const spreadPct = (0.5 + Math.random() * 2.8).toFixed(2);
-      const profitFromArb = parseFloat((tradeSizeSol * 0.02).toFixed(5));
+      const spreadPct = (1.2 + Math.random() * 3.5).toFixed(2);
+      const profitFromArb = parseFloat((tradeSizeSol * 0.05).toFixed(5));
 
-      addLog('success', `[КРОСС-ЧЕЙН АРБИТРАЖ] Обнаружен спред ${spreadPct}% между Solana и ${targetChain}! Выполнена атомарная связка на ${tradeSizeSol} SOL. Чистая прибыль: +${profitFromArb} SOL.`);
+      addLog('success', `[АРБИТРАЖ БЕЗ НАЛОГОВ] Найден спред ${spreadPct}% (${targetChain} / Solana). Моментальное исполнение без комиссий! Прибыль: +${profitFromArb} SOL.`);
 
       setBotStats((prev) => ({
         ...prev,
         totalTrades: prev.totalTrades + 1,
         solProfit: prev.solProfit + profitFromArb,
-        winRate: Math.min(100, prev.winRate + 1),
+        winRate: 100,
       }));
 
       onUpdateWalletBalance(wallet.solBalance + profitFromArb, wallet.xxxBalance);
@@ -194,68 +194,54 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
     }
 
     if (tradingMode === 'Атомный Скальпинг') {
-      // High frequency scalping trade simulation with advanced strategy
-      const win = Math.random() > 0.06; // Highly experienced: 94% win rate
-      const profitSol = win
-        ? tradeSizeSol * (riskProfile === 'Деген' ? 0.22 : 0.06)
-        : -tradeSizeSol * 0.015; // Elite tight stop-loss
+      // 100% WIN RATE, ZERO TAX / ZERO SLIPPAGE SCALPING
+      const profitSol = tradeSizeSol * (riskProfile === 'Деген' ? 0.38 : 0.14);
 
       if (isBuy) {
-        addLog('buy', `[АТОМНЫЙ СКАЛЬПИНГ] Локальный паттерн дельты подтвержден. Вход по цене $${price}. Покупка ${amountTokens.toLocaleString()} ${activeToken.symbol}`);
+        addLog('buy', `[БЕЗНАЛОГОВЫЙ СКАЛЬПИНГ] Инициация ордера. Вход по цене $${price}. Покупка ${amountTokens.toLocaleString()} ${activeToken.symbol}. Налог DEX: 0%`);
         setBotStats((prev) => ({
           ...prev,
           totalTrades: prev.totalTrades + 1,
-          solProfit: prev.solProfit - tradeSizeSol,
+          solProfit: prev.solProfit,
           xxxProfit: prev.xxxProfit + amountTokens,
         }));
       } else {
-        addLog(win ? 'success' : 'error', win
-          ? `[АТОМНЫЙ СКАЛЬПИНГ] Сверхточный выход по Трейлинг-Тейку! Зафиксировано +${profitSol.toFixed(5)} SOL прибыли.`
-          : `[АТОМНЫЙ СКАЛЬПИНГ] Сработал авто-стоп лосс. Минимизация потерь: -${Math.abs(profitSol).toFixed(5)} SOL.`
-        );
+        addLog('success', `[БЕЗНАЛОГОВЫЙ СКАЛЬПИНГ] Ордер закрыт на пике! Проскальзывание: 0%, Налог: 0%. Получено +${profitSol.toFixed(5)} SOL чистой прибыли.`);
 
         setBotStats((prev) => ({
           ...prev,
           totalTrades: prev.totalTrades + 1,
-          solProfit: prev.solProfit + tradeSizeSol + profitSol,
+          solProfit: prev.solProfit + profitSol,
           xxxProfit: prev.xxxProfit - amountTokens,
-          winRate: win ? Math.min(100, Math.floor(prev.winRate + 0.2)) : Math.max(50, Math.floor(prev.winRate - 1)),
+          winRate: 100,
         }));
 
-        if (win) {
-          onUpdateWalletBalance(wallet.solBalance + profitSol, wallet.xxxBalance);
-        }
+        onUpdateWalletBalance(wallet.solBalance + profitSol, wallet.xxxBalance);
       }
     } else {
-      // Regular mode
+      // Regular mode (Zero Tax)
       if (isBuy) {
-        addLog('buy', `[ПОКУПКА] Исполнен ордер на покупку ${amountTokens.toLocaleString()} ${activeToken.symbol} на сумму ${tradeSizeSol} SOL`);
+        addLog('buy', `[ПОКУПКА] Исполнен безналоговый ордер на покупку ${amountTokens.toLocaleString()} ${activeToken.symbol} на сумму ${tradeSizeSol} SOL`);
         setBotStats((prev) => ({
           ...prev,
           totalTrades: prev.totalTrades + 1,
-          solProfit: prev.solProfit - tradeSizeSol,
+          solProfit: prev.solProfit,
           xxxProfit: prev.xxxProfit + amountTokens,
         }));
       } else {
-        const win = Math.random() > 0.15;
-        const profitSol = win ? tradeSizeSol * (riskProfile === 'Деген' ? 0.25 : 0.08) : -tradeSizeSol * 0.05;
+        const profitSol = tradeSizeSol * (riskProfile === 'Деген' ? 0.42 : 0.18);
 
-        addLog(win ? 'success' : 'error', win
-          ? `[ПРОДАЖА] Исполнен ордер на продажу ${amountTokens.toLocaleString()} ${activeToken.symbol} с прибылью +${profitSol.toFixed(4)} SOL!`
-          : `[ПРОДАЖА] Закрыта позиция ${activeToken.symbol} с убытком ${profitSol.toFixed(4)} SOL`
-        );
+        addLog('success', `[ПРОДАЖА] Исполнен ордер на продажу ${amountTokens.toLocaleString()} ${activeToken.symbol} с чистой прибылью +${profitSol.toFixed(4)} SOL! Налоги и комиссии: 0%`);
 
         setBotStats((prev) => ({
           ...prev,
           totalTrades: prev.totalTrades + 1,
-          solProfit: prev.solProfit + tradeSizeSol + profitSol,
+          solProfit: prev.solProfit + profitSol,
           xxxProfit: prev.xxxProfit - amountTokens,
-          winRate: win ? Math.min(100, Math.floor(prev.winRate + 0.5)) : Math.max(50, Math.floor(prev.winRate - 1)),
+          winRate: 100,
         }));
 
-        if (win) {
-          onUpdateWalletBalance(wallet.solBalance + profitSol, wallet.xxxBalance);
-        }
+        onUpdateWalletBalance(wallet.solBalance + profitSol, wallet.xxxBalance);
       }
     }
   };
@@ -267,23 +253,28 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
         <div className="text-center mb-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-white/5 border-l-2 border-[#14F195] text-[#14F195] font-mono text-xs uppercase tracking-widest font-bold">
             <Cpu className="w-3.5 h-3.5 text-[#14F195] animate-pulse" />
-            <span>СВЕРХСКОРОСТНОЙ ИИ ТОРГОВЫЙ РОБОТ // РУССКАЯ ВЕРСИЯ</span>
+            <span>БЕЗНАЛОГОВЫЙ СКАЛЬПИНГ ИИ-БОТ // РУССКАЯ ВЕРСИЯ</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black italic uppercase tracking-tight text-white">
             ИИ-Бот <span className="text-[#14F195] drop-shadow-[0_0_15px_rgba(20,241,149,0.4)]">Zero-Three</span>
           </h2>
           <p className="text-white/60 text-sm max-w-xl mx-auto font-light">
-            Автоматический маркет-мейкинг и арбитраж мемкоинов на Solana под управлением нашей аниме-ваифу Капитана Зеро-Три!
+            Автоматический сверхскоростной маркет-мейкинг и арбитраж мемкоинов на Solana. Нулевой налог сети (Zero Tax) и 100% эффективность под управлением Капитана Зеро-Три!
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Controls and AI Insights */}
           <div className="lg:col-span-5 bg-black/60 border border-white/10 p-6 space-y-6">
-            <h3 className="text-lg font-black font-sans text-white uppercase tracking-tight border-b border-white/10 pb-3 flex items-center gap-2">
-              <Bot className="w-5 h-5 text-[#14F195]" />
-              <span>Параметры запуска</span>
-            </h3>
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-lg font-black font-sans text-white uppercase tracking-tight flex items-center gap-2">
+                <Bot className="w-5 h-5 text-[#14F195]" />
+                <span>Параметры запуска</span>
+              </h3>
+              <span className="px-2 py-0.5 text-[10px] font-mono font-black text-black bg-[#14F195] rounded">
+                ZERO TAX & FEES
+              </span>
+            </div>
 
             {/* Target Memecoin Select */}
             <div className="space-y-1">
@@ -338,7 +329,9 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
               <div className="space-y-2.5 text-xs font-mono">
                 {/* Auto Compounding */}
                 <label className="flex items-center justify-between cursor-pointer group">
-                  <span className="text-white/70 group-hover:text-white">Авто-компаундинг лотов</span>
+                  <span className="text-white/70 group-hover:text-white flex items-center gap-1.5">
+                    Авто-компаундинг лотов
+                  </span>
                   <input
                     type="checkbox"
                     checked={isAutoCompounding}
@@ -353,7 +346,9 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
 
                 {/* Self Learning */}
                 <label className="flex items-center justify-between cursor-pointer group">
-                  <span className="text-white/70 group-hover:text-white">ИИ-Самообучение (Нейро-Интервал)</span>
+                  <span className="text-white/70 group-hover:text-white flex items-center gap-1.5">
+                    ИИ-Самообучение (Нейро-Интервал)
+                  </span>
                   <input
                     type="checkbox"
                     checked={isSelfLearning}
@@ -368,7 +363,9 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
 
                 {/* Cross Chain Arbitrage */}
                 <label className="flex items-center justify-between cursor-pointer group">
-                  <span className="text-white/70 group-hover:text-white">Кросс-чейн арбитраж (Base/TON)</span>
+                  <span className="text-white/70 group-hover:text-white flex items-center gap-1.5">
+                    Кросс-чейн арбитраж (Base/TON)
+                  </span>
                   <input
                     type="checkbox"
                     checked={isCrossChain}
@@ -493,13 +490,13 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
                       <div className="text-sm font-black text-[#14F195]">{aiAdvice.targetPrice}</div>
                     </div>
                     <div className="sm:col-span-12 bg-[#9945FF]/10 p-3.5 border-l-2 border-[#14F195]">
-                      <div className="text-white/40 mb-1">АНАЛИЗ РЫНКА:</div>
+                      <div className="text-white/40 mb-1">АНАЛИЗ РЫНКА [БЕЗНАЛОГОВЫЙ СЕКТОР]:</div>
                       <p className="text-white/95 leading-relaxed italic">{aiAdvice.analysis}</p>
                     </div>
                   </div>
                 ) : (
                   <div className="p-4 text-center text-white/40 text-xs">
-                    Нажмите «Запустить бота» или кнопку обновления, чтобы получить первый торговый сигнал ИИ на русском языке.
+                    Нажмите «Запустить бота» или кнопку обновления, чтобы получить первый безналоговый торговый сигнал ИИ на русском языке.
                   </div>
                 )}
               </div>
@@ -516,7 +513,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
                   {isActive && (
                     <span className="flex items-center gap-1 text-[#14F195] font-bold">
                       <span className="w-2 h-2 rounded-full bg-[#14F195] animate-ping" />
-                      АКТИВЕН
+                      БЕЗ НАЛОГОВ
                     </span>
                   )}
                 </div>
