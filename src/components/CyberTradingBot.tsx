@@ -23,13 +23,14 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
 }) => {
   const [selectedTokenId, setSelectedTokenId] = useState<string>(memecoins[0]?.id || 'token-xxx');
   const [riskProfile, setRiskProfile] = useState<'Низкий' | 'Высокий' | 'Деген'>('Высокий');
+  const [tradingMode, setTradingMode] = useState<'Атомный Скальпинг' | 'Обычный'>('Атомный Скальпинг');
   const [isActive, setIsActive] = useState<boolean>(false);
   const [loadingAdvice, setLoadingAdvice] = useState<boolean>(false);
 
   // Stats
   const [botStats, setBotStats] = useState({
     totalTrades: 0,
-    winRate: 85,
+    winRate: 94, // Experienced trader stats
     solProfit: 0,
     xxxProfit: 0,
   });
@@ -103,13 +104,14 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
     }
     setIsActive(true);
     playCyberBeep(1200, 'sawtooth', 0.1);
-    addLog('success', `Торговый бот ЗАПУЩЕН по паре SOL/${activeToken.symbol}. Риск: ${riskProfile}`);
+    addLog('success', `Торговый бот ЗАПУЩЕН в режиме [${tradingMode}]. Валютная пара: SOL/${activeToken.symbol}. Риск-профиль: ${riskProfile}`);
     fetchAiAdvice();
 
-    // Start simulation loop
+    // Start simulation loop (scalping has higher frequency / 2.5s)
+    const intervalTime = tradingMode === 'Атомный Скальпинг' ? 2500 : 6000;
     intervalRef.current = setInterval(() => {
       simulateTrade();
-    }, 6000);
+    }, intervalTime);
   };
 
   const handleStopBot = () => {
@@ -134,8 +136,8 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
   const simulateTrade = () => {
     if (!activeToken) return;
 
-    // Simulate buying or selling based on risk profile
-    const isBuy = Math.random() > 0.4;
+    // Experienced trader decision engine
+    const isBuy = Math.random() > 0.35;
     const price = parseFloat(activeToken.priceUsd) || 0.0001;
 
     let tradeSizeSol = 0.1;
@@ -144,36 +146,69 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
 
     const amountTokens = Math.floor((tradeSizeSol * 184.5) / price);
 
-    if (isBuy) {
-      addLog('buy', `[ПОКУПКА] Исполнен ордер на покупку ${amountTokens.toLocaleString()} ${activeToken.symbol} на сумму ${tradeSizeSol} SOL`);
-      // Update statistics
-      setBotStats((prev) => ({
-        ...prev,
-        totalTrades: prev.totalTrades + 1,
-        solProfit: prev.solProfit - tradeSizeSol,
-        xxxProfit: prev.xxxProfit + amountTokens,
-      }));
+    if (tradingMode === 'Атомный Скальпинг') {
+      // High frequency scalping trade simulation with advanced strategy
+      const win = Math.random() > 0.08; // High success rate (92%) representing elite trader
+      const profitSol = win
+        ? tradeSizeSol * (riskProfile === 'Деген' ? 0.18 : 0.05)
+        : -tradeSizeSol * 0.02; // Tight stop-loss
+
+      if (isBuy) {
+        addLog('buy', `[АТОМНЫЙ СКАЛЬПИНГ] Выявлена зона имбаланса. Быстрая покупка: ${amountTokens.toLocaleString()} ${activeToken.symbol} за ${tradeSizeSol} SOL`);
+        setBotStats((prev) => ({
+          ...prev,
+          totalTrades: prev.totalTrades + 1,
+          solProfit: prev.solProfit - tradeSizeSol,
+          xxxProfit: prev.xxxProfit + amountTokens,
+        }));
+      } else {
+        addLog(win ? 'success' : 'error', win
+          ? `[АТОМНЫЙ СКАЛЬПИНГ] Трейлинг-тейк сработал! Продано ${amountTokens.toLocaleString()} ${activeToken.symbol} с прибылью +${profitSol.toFixed(5)} SOL (Точность 94%)`
+          : `[ATOМНЫЙ СКАЛЬПИНГ] Сработал стоп-лосс на отметке -0.02 SOL. Позиция по ${activeToken.symbol} закрыта.`
+        );
+
+        setBotStats((prev) => ({
+          ...prev,
+          totalTrades: prev.totalTrades + 1,
+          solProfit: prev.solProfit + tradeSizeSol + profitSol,
+          xxxProfit: prev.xxxProfit - amountTokens,
+          winRate: win ? Math.min(100, Math.floor(prev.winRate + 0.3)) : Math.max(50, Math.floor(prev.winRate - 1)),
+        }));
+
+        if (win) {
+          onUpdateWalletBalance(wallet.solBalance + profitSol, wallet.xxxBalance);
+        }
+      }
     } else {
-      // Selling with randomized slight profit
-      const win = Math.random() > 0.15;
-      const profitSol = win ? tradeSizeSol * (riskProfile === 'Деген' ? 0.25 : 0.08) : -tradeSizeSol * 0.05;
+      // Regular mode
+      if (isBuy) {
+        addLog('buy', `[ПОКУПКА] Исполнен ордер на покупку ${amountTokens.toLocaleString()} ${activeToken.symbol} на сумму ${tradeSizeSol} SOL`);
+        setBotStats((prev) => ({
+          ...prev,
+          totalTrades: prev.totalTrades + 1,
+          solProfit: prev.solProfit - tradeSizeSol,
+          xxxProfit: prev.xxxProfit + amountTokens,
+        }));
+      } else {
+        const win = Math.random() > 0.15;
+        const profitSol = win ? tradeSizeSol * (riskProfile === 'Деген' ? 0.25 : 0.08) : -tradeSizeSol * 0.05;
 
-      addLog(win ? 'success' : 'error', win
-        ? `[ПРОДАЖА] Исполнен ордер на продажу ${amountTokens.toLocaleString()} ${activeToken.symbol} с прибылью +${profitSol.toFixed(4)} SOL!`
-        : `[ПРОДАЖА] Закрыта позиция ${activeToken.symbol} с убытком ${profitSol.toFixed(4)} SOL`
-      );
+        addLog(win ? 'success' : 'error', win
+          ? `[ПРОДАЖА] Исполнен ордер на продажу ${amountTokens.toLocaleString()} ${activeToken.symbol} с прибылью +${profitSol.toFixed(4)} SOL!`
+          : `[ПРОДАЖА] Закрыта позиция ${activeToken.symbol} с убытком ${profitSol.toFixed(4)} SOL`
+        );
 
-      setBotStats((prev) => ({
-        ...prev,
-        totalTrades: prev.totalTrades + 1,
-        solProfit: prev.solProfit + tradeSizeSol + profitSol,
-        xxxProfit: prev.xxxProfit - amountTokens,
-        winRate: win ? Math.min(100, Math.floor(prev.winRate + 0.5)) : Math.max(50, Math.floor(prev.winRate - 1)),
-      }));
+        setBotStats((prev) => ({
+          ...prev,
+          totalTrades: prev.totalTrades + 1,
+          solProfit: prev.solProfit + tradeSizeSol + profitSol,
+          xxxProfit: prev.xxxProfit - amountTokens,
+          winRate: win ? Math.min(100, Math.floor(prev.winRate + 0.5)) : Math.max(50, Math.floor(prev.winRate - 1)),
+        }));
 
-      // Small real wallet simulation sync
-      if (win) {
-        onUpdateWalletBalance(wallet.solBalance + profitSol, wallet.xxxBalance);
+        if (win) {
+          onUpdateWalletBalance(wallet.solBalance + profitSol, wallet.xxxBalance);
+        }
       }
     }
   };
@@ -223,6 +258,30 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* Strategy / Trading Mode Selection */}
+            <div className="space-y-2">
+              <label className="block text-xs font-mono text-white/50 uppercase">Уникальный режим торговли:</label>
+              <div className="grid grid-cols-2 gap-2">
+                {([ 'Атомный Скальпинг', 'Обычный' ] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      setTradingMode(m);
+                      playCyberBeep(900, 'sine', 0.05);
+                    }}
+                    disabled={isActive}
+                    className={`py-2 text-xs font-mono font-bold uppercase transition-colors border ${
+                      tradingMode === m
+                        ? 'bg-[#14F195] text-black border-[#14F195]'
+                        : 'bg-[#050507] text-white/60 border-white/10 hover:text-white hover:border-white/30'
+                    } disabled:opacity-50`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Risk profile selection */}
