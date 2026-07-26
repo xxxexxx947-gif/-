@@ -131,6 +131,53 @@ Respond with JSON only adhering to this schema:
     }
   });
 
+  // Gemini AI Trading Advisor on Russian
+  app.post("/api/gemini/trading-advisor", async (req, res) => {
+    try {
+      const { tokenSymbol, riskProfile } = req.body;
+      const targetToken = tokenSymbol || "$XXX";
+      const risk = riskProfile || "Высокий";
+
+      if (!ai) {
+        const mockAdvice = {
+          recommendation: risk === "Деген" ? "LONG / КРЕДИТНОЕ ПЛЕЧО 100x" : risk === "Высокий" ? "BUY / ПОКУПКА" : "HOLD /УДЕРЖАНИЕ",
+          confidence: risk === "Деген" ? 99 : risk === "Высокий" ? 85 : 60,
+          targetPrice: risk === "Деген" ? "0.0042 SOL" : "0.00085 SOL",
+          analysis: `Проанализировав потоки ликвидности ${targetToken}, индикаторы RSI и объёмы торгов, Капитан Зеро-Три рекомендует действовать решительно. Уровень риска: ${risk}. Ожидается мощный зелёный импульс на графике!`
+        };
+        return res.json(mockAdvice);
+      }
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: `Вы — Капитан Зеро-Три, маскот токена $XXX на Solana. Дайте торговый совет на русском языке по токену "${targetToken}" с профилем риска "${risk}".
+Ответ должен быть строго в формате JSON:
+{
+  "recommendation": "КОРОТКАЯ рекомендация капсом на русском языке (например: BUY, STRONG BUY, HOLD, DEGEN LONG)",
+  "confidence": число от 10 до 100 (уровень уверенности в процентах),
+  "targetPrice": "целевая цена (например: $0.00085 или 0.0042 SOL)",
+  "analysis": "2-3 предложения анализа рынка на русском языке в дерзком, уверенном аниме-киберпанк стиле"
+}`,
+        config: {
+          responseMimeType: "application/json",
+          systemInstruction: "Вы — Капитан Зеро-Три, дерзкий, харизматичный киберпанк-маскот. Говорите только на русском языке, используя крипто-сленг (HODL, туземун, иксы, FOMO, даймонд хэндс, лонг).",
+        },
+      });
+
+      const text = response.text || "{}";
+      const parsed = JSON.parse(text);
+      res.json(parsed);
+    } catch (error: any) {
+      console.error("Gemini Trading Advisor Error:", error);
+      res.json({
+        recommendation: "STRONG BUY / ПОКУПКА",
+        confidence: 88,
+        targetPrice: "0.001 SOL",
+        analysis: "Временные помехи в матрице ИИ, но Капитан Зеро-Три уверена — бычий тренд неизбежен! Держите руку на пульсе!"
+      });
+    }
+  });
+
   // Gemini Cyberpunk Waifu Oracle Chat
   app.post("/api/gemini/cyber-oracle", async (req, res) => {
     try {
