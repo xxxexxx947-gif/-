@@ -163,19 +163,41 @@ Answer with anime cyberpunk personality (smart, sassy, ultra-confident about $XX
   // Gemini Imagen AI Cyber-Anime Avatar Generator
   app.post("/api/gemini/generate-avatar", async (req, res) => {
     try {
-      const { walletAddress, archetype, cyberware, colorPalette, customNotes, customPrompt } = req.body;
+      const { walletAddress, archetype, cyberware, colorPalette, customNotes, customPrompt, selectedStyle, selectedAspectRatio } = req.body;
       const cleanAddress = walletAddress || "UQDG1FIGPol5Xqjp44Fh4XEdjdcrpUEThFUfkcludQh0sIf4";
+      const ratio = selectedAspectRatio || "1:1";
+
+      // Tailored quality-boosting prompt boosters based on the selected art style preset
+      let stylePromptSuffix = "";
+      switch (selectedStyle) {
+        case "Retro Synthwave":
+          stylePromptSuffix = "gorgeous 1980s retro synthwave art style, vibrant glowing magenta and purple grid landscape, sunset background, neon vectors, highly detailed masterpiece";
+          break;
+        case "Grim Dark Fantasy":
+          stylePromptSuffix = "grim dark gothic fantasy masterpiece illustration, dramatic heavy shadows, glowing crimson accents, intense ominous background, highly detailed digital painting";
+          break;
+        case "Watercolor Anime":
+          stylePromptSuffix = "serene watercolor soft anime illustration, delicate line art, gentle pastel palette, gorgeous natural lighting, masterpiece aesthetic";
+          break;
+        case "3D Cinematic Render":
+          stylePromptSuffix = "ultra-highly polished 3D cinematic render, Unreal Engine 5 aesthetic, photorealistic texture details, raytraced dramatic shadows and ambient lighting, 8K masterpiece";
+          break;
+        case "Cyberpunk Anime":
+        default:
+          stylePromptSuffix = "epic high-fidelity cyberpunk anime, vibrant neon highlights, intricate futuristic details, highly aesthetic, cyber-city background, sharp focus, raytracing";
+          break;
+      }
 
       let promptText = "";
       if (customPrompt && customPrompt.trim().length > 0) {
-        promptText = `${customPrompt.trim()}, detailed 8K high-resolution, masterpiece style, highly aesthetic digital art, 1:1 square ratio.`;
+        promptText = `${customPrompt.trim()}, ${stylePromptSuffix}, 8K high-resolution, highly detailed face, masterpiece digital art, ${ratio} aspect ratio.`;
       } else {
-        promptText = `Detailed 8K high-resolution cyber-anime avatar portrait, masterpiece anime style, highly detailed face, futuristic cyberpunk aesthetic.
+        promptText = `Detailed 8K high-resolution avatar portrait, masterpiece character illustration, highly detailed face, realistic skin and hair.
 Character archetype: ${archetype || 'Cyber Samurai Netrunner'}.
-Cybernetic enhancements: ${cyberware || 'glowing neon neural visor, cybernetic eye implant, holographic HUD overlay'}.
-Color palette and lighting: ${colorPalette || 'vibrant neon cyan and deep violet glow on dark background'}.
+Enhancement details: ${cyberware || 'glowing neon neural visor, cybernetic eye implant, holographic HUD overlay'}.
+Style and palette: ${stylePromptSuffix}, utilizing ${colorPalette || 'vibrant neon cyan and deep violet glow on dark background'}.
 TON Wallet address seed key: ${cleanAddress.slice(0, 8)}.
-Style details: crisp anime line art, cinematic lighting, glowing neon accents, highly aesthetic digital art, 1:1 square ratio portrait. ${customNotes || ''}`;
+Style details: crisp line art, cinematic lighting, glowing neon accents, highly aesthetic, ${ratio} aspect ratio portrait. ${customNotes || ''}`;
       }
 
       if (ai) {
@@ -199,7 +221,7 @@ Style details: crisp anime line art, cinematic lighting, glowing neon accents, h
                 prompt: promptText,
                 config: {
                   numberOfImages: 1,
-                  aspectRatio: "1:1",
+                  aspectRatio: ratio,
                 },
               });
               if (response.generatedImages && response.generatedImages[0]?.image?.imageBytes) {
@@ -217,7 +239,7 @@ Style details: crisp anime line art, cinematic lighting, glowing neon accents, h
                 },
                 config: {
                   imageConfig: {
-                    aspectRatio: "1:1",
+                    aspectRatio: ratio,
                   },
                 },
               });

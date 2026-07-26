@@ -50,6 +50,8 @@ export const CyberAvatarGenerator: React.FC<CyberAvatarGeneratorProps> = ({
   const [colorPalette, setColorPalette] = useState<string>('Vibrant Neon Cyan & Electric Violet');
   const [customNotes, setCustomNotes] = useState<string>('');
   const [customPrompt, setCustomPrompt] = useState<string>('');
+  const [selectedStyle, setSelectedStyle] = useState<string>('Cyberpunk Anime');
+  const [selectedAspectRatio, setSelectedAspectRatio] = useState<string>('1:1');
 
   const [generating, setGenerating] = useState<boolean>(false);
   const [progressPercent, setProgressPercent] = useState<number>(0);
@@ -198,6 +200,8 @@ export const CyberAvatarGenerator: React.FC<CyberAvatarGeneratorProps> = ({
             colorPalette,
             customNotes,
             customPrompt,
+            selectedStyle,
+            selectedAspectRatio,
           }),
         });
 
@@ -484,6 +488,40 @@ export const CyberAvatarGenerator: React.FC<CyberAvatarGeneratorProps> = ({
                 </select>
               </div>
 
+              {/* Art Style Selector */}
+              <div className="space-y-2">
+                <label className="block text-xs font-mono text-white/60 uppercase font-bold flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#0088CC]" /> ART STYLE PRESET:
+                </label>
+                <select
+                  value={selectedStyle}
+                  onChange={(e) => setSelectedStyle(e.target.value)}
+                  className="w-full bg-[#050507] text-[#14F195] font-mono text-xs sm:text-sm p-3 border border-white/20 focus:outline-none focus:border-[#0088CC]"
+                >
+                  <option value="Cyberpunk Anime">🚀 Cyberpunk Anime (Hyper Realistic, Neon)</option>
+                  <option value="Retro Synthwave">🌌 Retro Synthwave (Purple, 80s Vibe)</option>
+                  <option value="Grim Dark Fantasy">💀 Grim Dark Fantasy (Intense, Gothic)</option>
+                  <option value="Watercolor Anime">🌸 Watercolor Soft Anime (Cute, Masterpiece)</option>
+                  <option value="3D Cinematic Render">🤖 3D Cinematic Unreal Engine (Ultra Detail)</option>
+                </select>
+              </div>
+
+              {/* Aspect Ratio Selector */}
+              <div className="space-y-2">
+                <label className="block text-xs font-mono text-white/60 uppercase font-bold flex items-center gap-1.5">
+                  <Layers className="w-4 h-4 text-[#0088CC]" /> ASPECT RATIO:
+                </label>
+                <select
+                  value={selectedAspectRatio}
+                  onChange={(e) => setSelectedAspectRatio(e.target.value)}
+                  className="w-full bg-[#050507] text-[#14F195] font-mono text-xs sm:text-sm p-3 border border-white/20 focus:outline-none focus:border-[#0088CC]"
+                >
+                  <option value="1:1">⬜ 1:1 Square (Socials / Avatar)</option>
+                  <option value="16:9">🖥️ 16:9 Widescreen (Desktop Wallpaper)</option>
+                  <option value="9:16">📱 9:16 Portrait (Mobile Phone Cover)</option>
+                </select>
+              </div>
+
               {/* Custom Prompt (To generate absolutely anything - "любую генерировать") */}
               <div className="space-y-2 border-t border-white/10 pt-4">
                 <label className="block text-xs font-mono text-[#14F195] uppercase font-bold flex items-center gap-1.5">
@@ -572,7 +610,9 @@ export const CyberAvatarGenerator: React.FC<CyberAvatarGeneratorProps> = ({
                 {generatedAvatar ? (
                   <div className="space-y-6">
                     {/* Avatar Display Frame */}
-                    <div className="relative group max-w-md mx-auto aspect-square bg-black border-2 border-[#0088CC]/80 overflow-hidden shadow-[0_0_30px_rgba(0,136,204,0.3)]">
+                    <div className={`relative group max-w-md mx-auto bg-black border-2 border-[#0088CC]/80 overflow-hidden shadow-[0_0_30px_rgba(0,136,204,0.3)] ${
+                      selectedAspectRatio === '16:9' ? 'aspect-video' : selectedAspectRatio === '9:16' ? 'aspect-[9/16]' : 'aspect-square'
+                    }`}>
                       {/* Corner Bracket Overlays */}
                       <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#0088CC] z-10" />
                       <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#0088CC] z-10" />
@@ -653,6 +693,39 @@ export const CyberAvatarGenerator: React.FC<CyberAvatarGeneratorProps> = ({
                     <div className="bg-black/80 p-3 border border-white/10 font-mono text-[11px] text-white/60 space-y-1">
                       <span className="text-[#0088CC] font-bold">PROMPT SYNTHESIZED:</span>
                       <p className="line-clamp-2 italic">{generatedAvatar.prompt}</p>
+                    </div>
+
+                    {/* Exquisite NFT Attribute HUD Panel */}
+                    <div className="bg-[#050507] border border-[#0088CC]/30 p-4 font-mono text-[11px] space-y-3 rounded">
+                      <div className="text-white/70 border-b border-[#0088CC]/20 pb-1.5 flex items-center justify-between">
+                        <span className="font-bold flex items-center gap-1.5 text-[#0088CC]">
+                          <Award className="w-3.5 h-3.5" /> METADATA ATTRIBUTES & UTILITIES
+                        </span>
+                        <span className="text-[10px] bg-[#14F195]/10 text-[#14F195] border border-[#14F195]/30 px-1.5 py-0.5 rounded font-black animate-pulse">
+                          WAGMI SECURED
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-[10px]">
+                        <div className="bg-black/80 p-2 border border-white/5 space-y-0.5">
+                          <span className="text-white/40">STYLE ART:</span>
+                          <div className="text-white font-bold">{selectedStyle}</div>
+                        </div>
+                        <div className="bg-black/80 p-2 border border-white/5 space-y-0.5">
+                          <span className="text-white/40">RATIO:</span>
+                          <div className="text-[#14F195] font-bold">{selectedAspectRatio} Format</div>
+                        </div>
+                        <div className="bg-black/80 p-2 border border-white/5 space-y-0.5">
+                          <span className="text-white/40">STAKING APY BOOST:</span>
+                          <div className="text-[#14F195] font-bold flex items-center gap-1">
+                            <Flame className="w-3 h-3 text-[#14F195] fill-[#14F195]" /> +5.6% Active
+                          </div>
+                        </div>
+                        <div className="bg-black/80 p-2 border border-white/5 space-y-0.5">
+                          <span className="text-white/40">AURA RANK:</span>
+                          <div className="text-[#0088CC] font-bold">SSS Class Mythic</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ) : (
