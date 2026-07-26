@@ -134,17 +134,22 @@ Respond with JSON only adhering to this schema:
   // Gemini AI Trading Advisor on Russian
   app.post("/api/gemini/trading-advisor", async (req, res) => {
     try {
-      const { tokenSymbol, riskProfile, tradingMode } = req.body;
+      const { tokenSymbol, riskProfile, tradingMode, isAutoCompounding, isSelfLearning, isCrossChain } = req.body;
       const targetToken = tokenSymbol || "$XXX";
       const risk = riskProfile || "Высокий";
       const mode = tradingMode || "Атомный Скальпинг";
+
+      let featuresDesc = "";
+      if (isAutoCompounding) featuresDesc += "Авто-компаундинг включен. ";
+      if (isSelfLearning) featuresDesc += "ИИ-самообучение активно. ";
+      if (isCrossChain) featuresDesc += "Кросс-чейн арбитраж запущен. ";
 
       if (!ai) {
         const mockAdvice = {
           recommendation: risk === "Деген" ? "LONG / КРЕДИТНОЕ ПЛЕЧО 100x" : risk === "Высокий" ? "BUY / ПОКУПКА" : "HOLD / УДЕРЖАНИЕ",
           confidence: risk === "Деген" ? 99 : risk === "Высокий" ? 85 : 60,
           targetPrice: risk === "Деген" ? "0.0042 SOL" : "0.00085 SOL",
-          analysis: `Торговый режим: ${mode}. Проанализировав потоки ликвидности ${targetToken}, индикаторы RSI и объёмы торгов, Капитан Зеро-Три рекомендует действовать решительно. Уровень риска: ${risk}. Ожидается мощный зелёный импульс на графике!`
+          analysis: `Торговый режим: ${mode}. Модули: ${featuresDesc || 'Стандартные'}. Проанализировав потоки ликвидности ${targetToken}, нейросети рекомендуют действовать решительно. Уровень риска: ${risk}. Ожидается мощный зелёный импульс на графике!`
         };
         return res.json(mockAdvice);
       }
@@ -152,12 +157,13 @@ Respond with JSON only adhering to this schema:
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash",
         contents: `Вы — Капитан Зеро-Три, маскот токена $XXX на Solana. Дайте торговый совет на русском языке по токену "${targetToken}" с профилем риска "${risk}" в режиме "${mode}".
+Включенные модули автономности бота: "${featuresDesc}". Напишите профессиональный, экспертный отзыв.
 Ответ должен быть строго в формате JSON:
 {
   "recommendation": "КОРОТКАЯ рекомендация капсом на русском языке (например: BUY, STRONG BUY, HOLD, DEGEN LONG)",
   "confidence": число от 10 до 100 (уровень уверенности в процентах),
   "targetPrice": "целевая цена (например: $0.00085 или 0.0042 SOL)",
-  "analysis": "2-3 предложения анализа рынка на русском языке в дерзком, уверенном аниме-киберпанк стиле"
+  "analysis": "2-3 предложения анализа рынка на русском языке в дерзком, уверенном аниме-киберпанк стиле с упоминанием включенных модулей (если они активны)"
 }`,
         config: {
           responseMimeType: "application/json",

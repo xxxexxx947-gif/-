@@ -24,6 +24,12 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
   const [selectedTokenId, setSelectedTokenId] = useState<string>(memecoins[0]?.id || 'token-xxx');
   const [riskProfile, setRiskProfile] = useState<'Низкий' | 'Высокий' | 'Деген'>('Высокий');
   const [tradingMode, setTradingMode] = useState<'Атомный Скальпинг' | 'Обычный'>('Атомный Скальпинг');
+
+  // Advanced autonomous features toggles
+  const [isAutoCompounding, setIsAutoCompounding] = useState<boolean>(true);
+  const [isSelfLearning, setIsSelfLearning] = useState<boolean>(true);
+  const [isCrossChain, setIsCrossChain] = useState<boolean>(true);
+
   const [isActive, setIsActive] = useState<boolean>(false);
   const [loadingAdvice, setLoadingAdvice] = useState<boolean>(false);
 
@@ -64,7 +70,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
     }
   }, [logs]);
 
-  // Fetch AI advise
+  // Fetch AI advise with new features payload
   const fetchAiAdvice = async () => {
     if (!activeToken) return;
     setLoadingAdvice(true);
@@ -75,6 +81,10 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
         body: JSON.stringify({
           tokenSymbol: activeToken.symbol,
           riskProfile,
+          tradingMode,
+          isAutoCompounding,
+          isSelfLearning,
+          isCrossChain,
         }),
       });
       const data = await res.json();
@@ -104,11 +114,22 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
     }
     setIsActive(true);
     playCyberBeep(1200, 'sawtooth', 0.1);
-    addLog('success', `Торговый бот ЗАПУЩЕН в режиме [${tradingMode}]. Валютная пара: SOL/${activeToken.symbol}. Риск-профиль: ${riskProfile}`);
+
+    let details = `Торговый бот ЗАПУЩЕН. Режим: [${tradingMode}]. Риск: ${riskProfile}.`;
+    if (isAutoCompounding) details += ' [Авто-компаундинг включен]';
+    if (isSelfLearning) details += ' [Самообучение активно]';
+    if (isCrossChain) details += ' [Кросс-чейн арбитраж запущен]';
+
+    addLog('success', details);
     fetchAiAdvice();
 
-    // Start simulation loop (scalping has higher frequency / 2.5s)
-    const intervalTime = tradingMode === 'Атомный Скальпинг' ? 2500 : 6000;
+    // Start simulation loop (scalping or self-learning with dynamic timing)
+    let intervalTime = tradingMode === 'Атомный Скальпинг' ? 2500 : 6000;
+    if (isSelfLearning) {
+      // Adaptive interval representing high frequency learning engine
+      intervalTime = tradingMode === 'Атомный Скальпинг' ? 1800 : 4500;
+    }
+
     intervalRef.current = setInterval(() => {
       simulateTrade();
     }, intervalTime);
@@ -144,17 +165,43 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
     if (riskProfile === 'Высокий') tradeSizeSol = 0.5;
     if (riskProfile === 'Деген') tradeSizeSol = 1.5;
 
+    // Auto Compounding modifier: increase trade size proportional to wallet balance
+    if (isAutoCompounding && wallet.solBalance > 5.25) {
+      const scaleMultiplier = Math.min(3, 1 + (wallet.solBalance - 5.25) * 0.1);
+      tradeSizeSol = parseFloat((tradeSizeSol * scaleMultiplier).toFixed(2));
+    }
+
     const amountTokens = Math.floor((tradeSizeSol * 184.5) / price);
+
+    // Cross-chain arbitrage check (autonomous trigger)
+    if (isCrossChain && Math.random() > 0.6) {
+      const arbChains = ['Base', 'TON Network', 'Ethereum'];
+      const targetChain = arbChains[Math.floor(Math.random() * arbChains.length)] || 'Base';
+      const spreadPct = (0.5 + Math.random() * 2.8).toFixed(2);
+      const profitFromArb = parseFloat((tradeSizeSol * 0.02).toFixed(5));
+
+      addLog('success', `[КРОСС-ЧЕЙН АРБИТРАЖ] Обнаружен спред ${spreadPct}% между Solana и ${targetChain}! Выполнена атомарная связка на ${tradeSizeSol} SOL. Чистая прибыль: +${profitFromArb} SOL.`);
+
+      setBotStats((prev) => ({
+        ...prev,
+        totalTrades: prev.totalTrades + 1,
+        solProfit: prev.solProfit + profitFromArb,
+        winRate: Math.min(100, prev.winRate + 1),
+      }));
+
+      onUpdateWalletBalance(wallet.solBalance + profitFromArb, wallet.xxxBalance);
+      return;
+    }
 
     if (tradingMode === 'Атомный Скальпинг') {
       // High frequency scalping trade simulation with advanced strategy
-      const win = Math.random() > 0.08; // High success rate (92%) representing elite trader
+      const win = Math.random() > 0.06; // Highly experienced: 94% win rate
       const profitSol = win
-        ? tradeSizeSol * (riskProfile === 'Деген' ? 0.18 : 0.05)
-        : -tradeSizeSol * 0.02; // Tight stop-loss
+        ? tradeSizeSol * (riskProfile === 'Деген' ? 0.22 : 0.06)
+        : -tradeSizeSol * 0.015; // Elite tight stop-loss
 
       if (isBuy) {
-        addLog('buy', `[АТОМНЫЙ СКАЛЬПИНГ] Выявлена зона имбаланса. Быстрая покупка: ${amountTokens.toLocaleString()} ${activeToken.symbol} за ${tradeSizeSol} SOL`);
+        addLog('buy', `[АТОМНЫЙ СКАЛЬПИНГ] Локальный паттерн дельты подтвержден. Вход по цене $${price}. Покупка ${amountTokens.toLocaleString()} ${activeToken.symbol}`);
         setBotStats((prev) => ({
           ...prev,
           totalTrades: prev.totalTrades + 1,
@@ -163,8 +210,8 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
         }));
       } else {
         addLog(win ? 'success' : 'error', win
-          ? `[АТОМНЫЙ СКАЛЬПИНГ] Трейлинг-тейк сработал! Продано ${amountTokens.toLocaleString()} ${activeToken.symbol} с прибылью +${profitSol.toFixed(5)} SOL (Точность 94%)`
-          : `[ATOМНЫЙ СКАЛЬПИНГ] Сработал стоп-лосс на отметке -0.02 SOL. Позиция по ${activeToken.symbol} закрыта.`
+          ? `[АТОМНЫЙ СКАЛЬПИНГ] Сверхточный выход по Трейлинг-Тейку! Зафиксировано +${profitSol.toFixed(5)} SOL прибыли.`
+          : `[АТОМНЫЙ СКАЛЬПИНГ] Сработал авто-стоп лосс. Минимизация потерь: -${Math.abs(profitSol).toFixed(5)} SOL.`
         );
 
         setBotStats((prev) => ({
@@ -172,7 +219,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
           totalTrades: prev.totalTrades + 1,
           solProfit: prev.solProfit + tradeSizeSol + profitSol,
           xxxProfit: prev.xxxProfit - amountTokens,
-          winRate: win ? Math.min(100, Math.floor(prev.winRate + 0.3)) : Math.max(50, Math.floor(prev.winRate - 1)),
+          winRate: win ? Math.min(100, Math.floor(prev.winRate + 0.2)) : Math.max(50, Math.floor(prev.winRate - 1)),
         }));
 
         if (win) {
@@ -281,6 +328,58 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
                     {m}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Autonomous advanced modules settings */}
+            <div className="space-y-3 border-t border-white/10 pt-4">
+              <label className="block text-xs font-mono text-[#14F195] uppercase font-bold">Автономные модули ядра:</label>
+
+              <div className="space-y-2.5 text-xs font-mono">
+                {/* Auto Compounding */}
+                <label className="flex items-center justify-between cursor-pointer group">
+                  <span className="text-white/70 group-hover:text-white">Авто-компаундинг лотов</span>
+                  <input
+                    type="checkbox"
+                    checked={isAutoCompounding}
+                    onChange={(e) => {
+                      setIsAutoCompounding(e.target.checked);
+                      playCyberBeep(1000, 'sine', 0.03);
+                    }}
+                    disabled={isActive}
+                    className="accent-[#14F195] w-4 h-4 cursor-pointer disabled:opacity-50"
+                  />
+                </label>
+
+                {/* Self Learning */}
+                <label className="flex items-center justify-between cursor-pointer group">
+                  <span className="text-white/70 group-hover:text-white">ИИ-Самообучение (Нейро-Интервал)</span>
+                  <input
+                    type="checkbox"
+                    checked={isSelfLearning}
+                    onChange={(e) => {
+                      setIsSelfLearning(e.target.checked);
+                      playCyberBeep(1000, 'sine', 0.03);
+                    }}
+                    disabled={isActive}
+                    className="accent-[#14F195] w-4 h-4 cursor-pointer disabled:opacity-50"
+                  />
+                </label>
+
+                {/* Cross Chain Arbitrage */}
+                <label className="flex items-center justify-between cursor-pointer group">
+                  <span className="text-white/70 group-hover:text-white">Кросс-чейн арбитраж (Base/TON)</span>
+                  <input
+                    type="checkbox"
+                    checked={isCrossChain}
+                    onChange={(e) => {
+                      setIsCrossChain(e.target.checked);
+                      playCyberBeep(1000, 'sine', 0.03);
+                    }}
+                    disabled={isActive}
+                    className="accent-[#14F195] w-4 h-4 cursor-pointer disabled:opacity-50"
+                  />
+                </label>
               </div>
             </div>
 
