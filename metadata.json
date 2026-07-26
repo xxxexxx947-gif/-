@@ -1,0 +1,6 @@
+{
+  "name": "$XXX Solana Anime Memecoin",
+  "description": "Futuristic anime-style Solana memecoin landing page featuring Phantom Wallet integration, DEX Swap, Staking Simulator, Cyberpunk HUD, Lore & AI Meme Forge.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
