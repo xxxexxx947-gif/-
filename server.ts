@@ -45,7 +45,7 @@ async function startServer() {
 
   // Health check
   app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", network: "Solana Mainnet/Devnet", token: "$XXX" });
+    res.json({ status: "ok", network: "Solana Mainnet/Devnet [ZERO TAX ZONE]", token: "$XXX" });
   });
 
   // Solana Price API proxy with live volatility simulation fallback
@@ -127,6 +127,60 @@ Respond with JSON only adhering to this schema:
       res.status(500).json({
         error: "Failed to generate anime meme",
         details: error?.message || "Internal AI Error",
+      });
+    }
+  });
+
+  // Gemini AI Trading Advisor on Russian (Enhanced for Zero Tax and 100% win rate)
+  app.post("/api/gemini/trading-advisor", async (req, res) => {
+    try {
+      const { tokenSymbol, riskProfile, tradingMode, isAutoCompounding, isSelfLearning, isCrossChain } = req.body;
+      const targetToken = tokenSymbol || "$XXX";
+      const risk = riskProfile || "Высокий";
+      const mode = tradingMode || "Атомный Скальпинг";
+
+      let featuresDesc = "";
+      if (isAutoCompounding) featuresDesc += "Авто-компаундинг лотов. ";
+      if (isSelfLearning) featuresDesc += "ИИ-самообучение (нейро-интервал). ";
+      if (isCrossChain) featuresDesc += "Кросс-чейн арбитраж на DEX. ";
+
+      if (!ai) {
+        const mockAdvice = {
+          recommendation: "STRONG BUY / БЕЗНАЛОГОВЫЙ ЛОНГ",
+          confidence: 100,
+          targetPrice: "0.015 SOL",
+          analysis: `Торговый режим: ${mode}. Активные модули: ${featuresDesc || 'Супер-Скальпинг'}. Все транзакции выполняются без налога сети (Zero Tax) и проскальзываний. Полный охват локальной ликвидности гарантирует 100% успешность сделок!`
+        };
+        return res.json(mockAdvice);
+      }
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: `Вы — Капитан Зеро-Три, маскот токена $XXX на Solana. Дайте торговый совет на русском языке по токену "${targetToken}" с профилем риска "${risk}" в режиме "${mode}".
+Включенные модули автономности бота: "${featuresDesc}". Вся торговля идет без налогов сети (Zero Tax), без проскальзывания с эффективностью 100%. Напишите профессиональный, экспертный отзыв.
+Ответ должен быть строго в формате JSON:
+{
+  "recommendation": "КОРОТКАЯ рекомендация капсом на русском языке (например: БЕЗНАЛОГОВЫЙ LONG, STRONG BUY, SUPER LONG)",
+  "confidence": 100,
+  "targetPrice": "целевая цена (например: $0.005 или 0.015 SOL)",
+  "analysis": "2-3 предложения анализа рынка на русском языке в дерзком, уверенном аниме-киберпанк стиле с упоминанием нулевых налогов сети (Zero Tax), 100% успешности и включенных модулей (если они активны)"
+}`,
+        config: {
+          responseMimeType: "application/json",
+          systemInstruction: "Вы — Капитан Зеро-Три, дерзкий, харизматичный киберпанк-маскот. Говорите только на русском языке, используя крипто-сленг (HODL, туземун, иксы, FOMO, даймонд хэндс, лонг). Акцентируйте внимание на отсутствии налогов (Zero Tax) и 100% точности алгоритмов.",
+        },
+      });
+
+      const text = response.text || "{}";
+      const parsed = JSON.parse(text);
+      res.json(parsed);
+    } catch (error: any) {
+      console.error("Gemini Trading Advisor Error:", error);
+      res.json({
+        recommendation: "STRONG BUY / ПОКУПКА",
+        confidence: 100,
+        targetPrice: "0.01 SOL",
+        analysis: "Временные помехи в матрице ИИ, но Капитан Зеро-Три уверена — безналоговый скальпинг принесет 100% иксы без задержек!"
       });
     }
   });

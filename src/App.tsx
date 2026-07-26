@@ -16,6 +16,7 @@ import { HeroSection } from './components/HeroSection';
 import { DexSwapWidget } from './components/DexSwapWidget';
 import { TokenomicsSection } from './components/TokenomicsSection';
 import { MemeForgeAi } from './components/MemeForgeAi';
+import { CyberTradingBot } from './components/CyberTradingBot';
 import { CyberAvatarGenerator } from './components/CyberAvatarGenerator';
 import { StakingCalculator } from './components/StakingCalculator';
 import { CyberOracleChat } from './components/CyberOracleChat';
@@ -160,6 +161,12 @@ export default function App() {
           memecoins={memecoins}
           onUpdateWalletBalance={handleUpdateWalletBalance}
           onOpenWalletModal={() => setIsWalletModalOpen(true)}
+        />
+
+        <CyberTradingBot
+          wallet={wallet}
+          memecoins={memecoins}
+          onUpdateWalletBalance={handleUpdateWalletBalance}
         />
 
         <TokenomicsSection />

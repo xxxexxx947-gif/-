@@ -32,6 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navItems = [
     { id: 'swap', label: 'DEX Swap', icon: '🔥' },
+    { id: 'trading-bot', label: 'ИИ-Бот', icon: '📈' },
     { id: 'avatar-matrix', label: 'AI Avatar', icon: '🎨' },
     { id: 'tokenomics', label: 'Tokenomics', icon: '📊' },
     { id: 'memeforge', label: 'AI Meme Forge', icon: '⚡' },
