@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MemecoinToken, WalletState } from '../types';
 import { playCyberBeep, playSuccessChime } from '../utils/sound';
-import { Bot, Play, Square, AlertTriangle, TrendingUp, Cpu, RefreshCw, Terminal, DollarSign, Activity, Percent } from 'lucide-react';
+import { Bot, Play, Square, AlertTriangle, TrendingUp, Cpu, RefreshCw, Terminal, DollarSign, Activity, Percent, Layers } from 'lucide-react';
 
 interface CyberTradingBotProps {
   wallet: WalletState;
@@ -55,7 +55,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
       id: 'log-1',
       timestamp: new Date().toLocaleTimeString(),
       type: 'info',
-      message: 'Система ИИ-трейдинга $XXX инициализирована [РЕЖИМ: НУЛЕВОЙ НАЛОГ DEX]. Ожидание запуска...',
+      message: 'Экосистема ИИ-трейдинга $XXX запущена [РЕЖИМ: НУЛЕВОЙ НАЛОГ DEX]. Ожидание запуска...',
     },
   ]);
 
@@ -253,7 +253,7 @@ export const CyberTradingBot: React.FC<CyberTradingBotProps> = ({
         <div className="text-center mb-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-white/5 border-l-2 border-[#14F195] text-[#14F195] font-mono text-xs uppercase tracking-widest font-bold">
             <Cpu className="w-3.5 h-3.5 text-[#14F195] animate-pulse" />
-            <span>БЕЗНАЛОГОВЫЙ СКАЛЬПИНГ ИИ-БОТ // РУССКАЯ ВЕРСИЯ</span>
+            <span>БЕЗНАЛОГОВЫЙ СКАЛЬПИНГ ИИ-БОТ // ЭКОСИСТЕМА $XXX</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black italic uppercase tracking-tight text-white">
             ИИ-Бот <span className="text-[#14F195] drop-shadow-[0_0_15px_rgba(20,241,149,0.4)]">Zero-Three</span>
